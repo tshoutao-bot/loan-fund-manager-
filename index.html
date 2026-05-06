@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#10b981">
+    <title>贷款资金管理系统</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --purple: #8b5cf6;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 { font-size: 20px; margin-bottom: 5px; }
+        .header .subtitle { font-size: 12px; opacity: 0.9; }
+        .cash-card {
+            background: linear-gradient(135deg, var(--purple), #7c3aed);
+            color: white;
+            border-radius: 20px;
+            padding: 24px;
+            margin: 15px;
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.3);
+        }
+        .cash-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        .cash-amount {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .cash-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .cash-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .cash-btn-in {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .cash-btn-out {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: white;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-item { text-align: center; }
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-value.danger { color: var(--danger); }
+        .stat-value.warning { color: var(--warning); }
+        .stat-value.purple { color: var(--purple); }
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        .container { padding: 10px; max-width: 600px; margin: 0 auto; }
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+        }
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .btn {
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-purple {
+            background: var(--purple);
+            color: white;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            color: var(--text);
+            transition: all 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .loan-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+            position: relative;
+        }
+        .loan-card.overdue {
+            border-left-color: var(--danger);
+        }
+        .loan-card.warning {
+            border-left-color: var(--warning);
+        }
+        .loan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+        .loan-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .loan-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .loan-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+        .loan-progress {
+            background: var(--border);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .loan-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .loan-progress-bar.danger {
+            background: linear-gradient(90deg, var(--danger), #dc2626);
+        }
+        .loan-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .tag-primary {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary);
+        }
+        .tag-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        .tag-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        .tag-purple {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--purple);
+        }
+        .fund-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        .fund-info h4 {
+            font-size: 14px;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .fund-info p {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .fund-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+        .fund-amount.income {
+            color: var(--primary);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .modal-close {
+            font-size: 24px;
+            color: var(--text-light);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .modal-body { padding: 20px; }
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 16px;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .timeline-content {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 10px;
+        }
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .timeline-desc {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .hidden { display: none !important; }
+        .fab-menu {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .fab-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .fab-btn:hover {
+            transform: scale(1.1);
+        }
+        .fab-main {
+            background: var(--primary);
+            color: white;
+        }
+        .fab-secondary {
+            background: var(--purple);
+            color: white;
+            width: 48px;
+            height: 48px;
+            font-size: 20px;
+        }
+        .fab-menu-items {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .fab-menu-items.show {
+            display: flex;
+        }
+        .fab-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fab-label {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+        }
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+        }
+        .flow-type-in {
+            border-left: 4px solid var(--primary);
+        }
+        .flow-type-out {
+            border-left: 4px solid var(--danger);
+        }
+        .import-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .import-area:hover {
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .import-area.dragover {
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💰 贷款资金管理系统</h1>
+        <div class="subtitle">专项资金 · 现金账户 · 智能管理</div>
+    </div>
+
+    <!-- 现金账户卡片 -->
+    <div class="cash-card">
+        <div class="cash-label">💵 现金账户余额</div>
+        <div class="cash-amount" id="cashBalance">¥0.00</div>
+        <div class="cash-actions">
+            <button class="cash-btn cash-btn-in" onclick="openModal('cashInModal')">⬇️ 收入</button>
+            <button class="cash-btn cash-btn-out" onclick="openModal('cashOutModal')">⬆️ 支出</button>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-value" id="totalLoans">0</div>
+            <div class="stat-label">贷款笔数</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value danger" id="totalAmount">¥0</div>
+            <div class="stat-label">贷款总额</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value warning" id="availableAmount">¥0</div>
+            <div class="stat-label">贷款剩余</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('loans')">贷款</button>
+            <button class="tab" onclick="switchTab('cashflow')">现金流水</button>
+            <button class="tab" onclick="switchTab('data')">数据</button>
+        </div>
+
+        <!-- 贷款列表 -->
+        <div id="loans-tab">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索贷款..." oninput="searchLoans()">
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 15px;" onclick="openModal('loanModal')">
+                ➕ 新增贷款
+            </button>
+            <div id="loansList"></div>
+        </div>
+
+        <!-- 现金流水 -->
+        <div id="cashflow-tab" class="hidden">
+            <div id="cashflowList"></div>
+        </div>
+
+        <!-- 数据管理 -->
+        <div id="data-tab" class="hidden">
+            <div class="card">
+                <div class="card-title">📤 导出数据</div>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">导出所有数据为JSON文件，用于备份</p>
+                <button class="btn btn-primary" style="width: 100%;" onclick="exportData()">📥 导出全部数据</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">📥 导入数据</div>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">选择之前导出的JSON文件恢复数据</p>
+                <div class="import-area" onclick="document.getElementById('importFile').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                    <div style="font-size: 36px; margin-bottom: 10px;">📁</div>
+                    <div style="font-size: 14px; color: var(--text);">点击选择文件或拖拽到此处</div>
+                    <div style="font-size: 12px; color: var(--text-light); margin-top: 5px;">支持 .json 文件</div>
+                </div>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="handleFileSelect(event)">
+            </div>
+            
+            <div class="card">
+                <div class="card-title">🗑️ 清空数据</div>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">⚠️ 警告：此操作将删除所有数据且不可恢复</p>
+                <button class="btn btn-danger" style="width: 100%;" onclick="clearAllData()">清空所有数据</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增贷款模态框 -->
+    <div class="modal" id="loanModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">新增贷款</div>
+                <button class="modal-close" onclick="closeModal('loanModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>贷款名称/项目 *</label>
+                    <input type="text" id="loanName" placeholder="如：装修贷款">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>贷款金额 *</label>
+                        <input type="number" id="loanAmount" placeholder="金额">
+                    </div>
+                    <div class="form-group">
+                        <label>年利率 (%)</label>
+                        <input type="number" id="loanRate" placeholder="如 4.35" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>贷款日期 *</label>
+                        <input type="date" id="loanDate">
+                    </div>
+                    <div class="form-group">
+                        <label>预计回款日期</label>
+                        <input type="date" id="repayDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="loanNote" rows="2" placeholder="其他说明..."></textarea>
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="addLoan()">保存贷款</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 贷款到账模态框（贷款资金进入现金账户） -->
+    <div class="modal" id="loanInModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">💰 贷款到账</div>
+                <button class="modal-close" onclick="closeModal('loanInModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="loanInId">
+                <div class="form-group">
+                    <label>选择贷款</label>
+                    <select id="loanInSelect" onchange="updateLoanInAmount()">
+                        <option value="">选择贷款</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>到账金额 *</label>
+                    <input type="number" id="loanInAmount" placeholder="金额">
+                    <div style="font-size: 12px; color: var(--text-light); margin-top: 5px;">该贷款剩余可用: <span id="loanInAvailable">-</span></div>
+                </div>
+                <div class="form-group">
+                    <label>到账日期 *</label>
+                    <input type="date" id="loanInDate">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="loanInNote" rows="2" placeholder="如：银行贷款到账"></textarea>
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="addLoanIncome()">确认到账</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 现金收入模态框 -->
+    <div class="modal" id="cashInModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">💵 现金收入</div>
+                <button class="modal-close" onclick="closeModal('cashInModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>收入类型</label>
+                    <select id="cashInType" onchange="toggleLoanInSelect()">
+                        <option value="other">其他收入</option>
+                        <option value="loan">贷款到账</option>
+                        <option value="repay">回款</option>
+                    </select>
+                </div>
+                <div class="form-group" id="cashInLoanSelectGroup" style="display: none;">
+                    <label>选择贷款</label>
+                    <select id="cashInLoanSelect" onchange="updateCashInLoanAmount()">
+                        <option value="">选择贷款</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>收入金额 *</label>
+                    <input type="number" id="cashInAmount" placeholder="金额">
+                </div>
+                <div class="form-group">
+                    <label>收入来源 *</label>
+                    <input type="text" id="cashInSource" placeholder="如：工资、项目款">
+                </div>
+                <div class="form-group">
+                    <label>日期 *</label>
+                    <input type="date" id="cashInDate">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="cashInNote" rows="2"></textarea>
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="addCashIncome()">确认收入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 现金支出模态框 -->
+    <div class="modal" id="cashOutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">💸 现金支出</div>
+                <button class="modal-close" onclick="closeModal('cashOutModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>支出金额 *</label>
+                    <input type="number" id="cashOutAmount" placeholder="金额">
+                    <div style="font-size: 12px; color: var(--text-light); margin-top: 5px;">现金余额: <span id="cashOutBalance">-</span></div>
+                </div>
+                <div class="form-group">
+                    <label>支出用途 *</label>
+                    <input type="text" id="cashOutPurpose" placeholder="如：购买材料">
+                </div>
+                <div class="form-group">
+                    <label>收款方</label>
+                    <input type="text" id="cashOutReceiver" placeholder="如：XX建材公司">
+                </div>
+                <div class="form-group">
+                    <label>关联贷款（可选）</label>
+                    <select id="cashOutLoanSelect">
+                        <option value="">不关联贷款</option>
+                    </select>
+                    <div style="font-size: 12px; color: var(--text-light); margin-top: 5px;">关联后将从该贷款可用额度中扣除</div>
+                </div>
+                <div class="form-group">
+                    <label>日期 *</label>
+                    <input type="date" id="cashOutDate">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="cashOutNote" rows="2"></textarea>
+                </div>
+                <button class="btn btn-danger" style="width: 100%;" onclick="addCashExpense()">确认支出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 贷款详情模态框 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">贷款详情</div>
+                <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 悬浮按钮菜单 -->
+    <div class="fab-menu">
+        <div class="fab-menu-items" id="fabMenu">
+            <div class="fab-item">
+                <span class="fab-label">贷款到账</span>
+                <button class="fab-btn fab-secondary" onclick="openLoanInModal()">💰</button>
+            </div>
+            <div class="fab-item">
+                <span class="fab-label">现金支出</span>
+                <button class="fab-btn fab-secondary" onclick="openModal('cashOutModal')" style="background: var(--danger);">💸</button>
+            </div>
+            <div class="fab-item">
+                <span class="fab-label">现金收入</span>
+                <button class="fab-btn fab-secondary" onclick="openModal('cashInModal')">💵</button>
+            </div>
+        </div>
+        <button class="fab-btn fab-main" onclick="toggleFabMenu()">➕</button>
+    </div>
+
+    <script>
+        // 数据存储
+        let loans = JSON.parse(localStorage.getItem('loans') || '[]');
+        let cashFlows = JSON.parse(localStorage.getItem('cashFlows') || '[]');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            renderLoans();
+            updateStats();
+            updateCashBalance();
+            renderCashFlow();
+            initDates();
+            updateLoanSelects();
+        });
+
+        function initDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                if (!input.value) input.value = today;
+            });
+        }
+
+        // 切换标签
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            ['loans', 'cashflow', 'data'].forEach(t => {
+                document.getElementById(t + '-tab').classList.add('hidden');
+            });
+            document.getElementById(tab + '-tab').classList.remove('hidden');
+            
+            if (tab === 'cashflow') renderCashFlow();
+        }
+
+        // 打开/关闭模态框
+        function openModal(id) {
+            document.getElementById(id).classList.add('show');
+            if (id === 'cashOutModal') {
+                document.getElementById('cashOutBalance').textContent = formatMoney(getCashBalance());
+            }
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        // FAB菜单
+        function toggleFabMenu() {
+            document.getElementById('fabMenu').classList.toggle('show');
+        }
+
+        // 工具函数
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        function formatMoney(amount) {
+            return '¥' + parseFloat(amount).toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+        function formatDate(date) {
+            return new Date(date).toLocaleDateString('zh-CN');
+        }
+
+        // 获取现金余额
+        function getCashBalance() {
+            return cashFlows.reduce((sum, flow) => {
+                return sum + (flow.type === 'in' ? flow.amount : -flow.amount);
+            }, 0);
+        }
+        function updateCashBalance() {
+            document.getElementById('cashBalance').textContent = formatMoney(getCashBalance());
+        }
+
+        // 获取贷款已到账金额
+        function getLoanReceived(loanId) {
+            return cashFlows
+                .filter(f => f.type === 'in' && f.loanId === loanId)
+                .reduce((sum, f) => sum + f.amount, 0);
+        }
+
+        // 获取贷款已使用金额
+        function getLoanUsed(loanId) {
+            return cashFlows
+                .filter(f => f.type === 'out' && f.loanId === loanId)
+                .reduce((sum, f) => sum + f.amount, 0);
+        }
+
+        // 更新贷款选择下拉框
+        function updateLoanSelects() {
+            const options = loans.map(l => {
+                const received = getLoanReceived(l.id);
+                const remaining = l.amount - received;
+                return `<option value="${l.id}" data-amount="${remaining}">${l.name} (剩余可到账: ${formatMoney(remaining)})</option>`;
+            }).join('');
+            
+            ['loanInSelect', 'cashInLoanSelect', 'cashOutLoanSelect'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const defaultOpt = id === 'cashOutLoanSelect' ? '<option value="">不关联贷款</option>' : '<option value="">选择贷款</option>';
+                    el.innerHTML = defaultOpt + options;
+                }
+            });
+        }
+
+        // 更新统计
+        function updateStats() {
+            const totalLoans = loans.length;
+            const totalAmount = loans.reduce((sum, l) => sum + l.amount, 0);
+            
+            // 计算所有贷款的实际剩余（已到账 - 已使用）
+            let totalAvailable = 0;
+            loans.forEach(loan => {
+                const received = getLoanReceived(loan.id);
+                const used = getLoanUsed(loan.id);
+                totalAvailable += (received - used);
+            });
+            
+            document.getElementById('totalLoans').textContent = totalLoans;
+            document.getElementById('totalAmount').textContent = formatMoney(totalAmount);
+            document.getElementById('availableAmount').textContent = formatMoney(totalAvailable);
+        }
+
+        // 新增贷款（仅记录，不到账）
+        function addLoan() {
+            const name = document.getElementById('loanName').value;
+            const amount = parseFloat(document.getElementById('loanAmount').value);
+            const rate = parseFloat(document.getElementById('loanRate').value) || 0;
+            const date = document.getElementById('loanDate').value;
+            const repayDate = document.getElementById('repayDate').value;
+            const note = document.getElementById('loanNote').value;
+            
+            if (!name || !amount || !date) {
+                alert('请填写必填项');
+                return;
+            }
+            
+            loans.push({
+                id: generateId(),
+                name,
+                amount,
+                rate,
+                date,
+                repayDate,
+                note,
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('loans', JSON.stringify(loans));
+            closeModal('loanModal');
+            renderLoans();
+            updateStats();
+            updateLoanSelects();
+            
+            // 清空表单
+            document.getElementById('loanName').value = '';
+            document.getElementById('loanAmount').value = '';
+            document.getElementById('loanNote').value = '';
+            
+            alert('贷款已记录，请使用"贷款到账"功能将资金转入现金账户');
+        }
+
+        // 打开贷款到账模态框
+        function openLoanInModal() {
+            updateLoanSelects();
+            document.getElementById('loanInAvailable').textContent = '-';
+            openModal('loanInModal');
+        }
+
+        // 更新贷款到账金额显示
+        function updateLoanInAmount() {
+            const loanId = document.getElementById('loanInSelect').value;
+            if (loanId) {
+                const loan = loans.find(l => l.id === loanId);
+                if (loan) {
+                    const received = getLoanReceived(loanId);
+                    const available = loan.amount - received;
+                    document.getElementById('loanInAvailable').textContent = formatMoney(available);
+                    document.getElementById('loanInAmount').value = available;
+                }
+            }
+        }
+
+        // 贷款到账（现金增加，贷款剩余减少）
+        function addLoanIncome() {
+            const loanId = document.getElementById('loanInSelect').value;
+            const amount = parseFloat(document.getElementById('loanInAmount').value);
+            const date = document.getElementById('loanInDate').value;
+            const note = document.getElementById('loanInNote').value;
+            
+            if (!loanId || !amount || !date) {
+                alert('请填写必填项');
+                return;
+            }
+            
+            const loan = loans.find(l => l.id === loanId);
+            const received = getLoanReceived(loanId);
+            
+            if (amount > loan.amount - received) {
+                alert('到账金额超过贷款剩余额度');
+                return;
+            }
+            
+            // 添加现金流入记录
+            cashFlows.push({
+                id: generateId(),
+                type: 'in',
+                category: 'loan',
+                loanId,
+                amount,
+                source: `贷款到账: ${loan.name}`,
+                date,
+                note,
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('cashFlows', JSON.stringify(cashFlows));
+            closeModal('loanInModal');
+            updateCashBalance();
+            updateStats();
+            renderCashFlow();
+            updateLoanSelects();
+            
+            alert(`贷款到账成功！现金账户增加 ${formatMoney(amount)}`);
+        }
+
+        // 切换现金收入类型
+        function toggleLoanInSelect() {
+            const type = document.getElementById('cashInType').value;
+            const group = document.getElementById('cashInLoanSelectGroup');
+            if (type === 'loan') {
+                group.style.display = 'block';
+                updateLoanSelects();
+            } else {
+                group.style.display = 'none';
+            }
+        }
+
+        // 更新现金收入贷款金额
+        function updateCashInLoanAmount() {
+            const loanId = document.getElementById('cashInLoanSelect').value;
+            if (loanId) {
+                const loan = loans.find(l => l.id === loanId);
+                if (loan) {
+                    const received = getLoanReceived(loanId);
+                    const available = loan.amount - received;
+                    document.getElementById('cashInAmount').value = available;
+                    document.getElementById('cashInSource').value = `贷款到账: ${loan.name}`;
+                }
+            }
+        }
+
+        // 现金收入
+        function addCashIncome() {
+            const type = document.getElementById('cashInType').value;
+            const amount = parseFloat(document.getElementById('cashInAmount').value);
+            const source = document.getElementById('cashInSource').value;
+            const date = document.getElementById('cashInDate').value;
+            const note = document.getElementById('cashInNote').value;
+            
+            if (!amount || !source || !date) {
+                alert('请填写必填项');
+                return;
+            }
+            
+            let loanId = null;
+            if (type === 'loan') {
+                loanId = document.getElementById('cashInLoanSelect').value;
+                if (!loanId) {
+                    alert('请选择贷款');
+                    return;
+                }
+                const loan = loans.find(l => l.id === loanId);
+                const received = getLoanReceived(loanId);
+                if (amount > loan.amount - received) {
+                    alert('到账金额超过贷款剩余额度');
+                    return;
+                }
+            }
+            
+            cashFlows.push({
+                id: generateId(),
+                type: 'in',
+                category: type,
+                loanId,
+                amount,
+                source,
+                date,
+                note,
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('cashFlows', JSON.stringify(cashFlows));
+            closeModal('cashInModal');
+            updateCashBalance();
+            updateStats();
+            renderCashFlow();
+            updateLoanSelects();
+            
+            alert(`收入已记录！现金账户增加 ${formatMoney(amount)}`);
+        }
+
+        // 现金支出
+        function addCashExpense() {
+            const amount = parseFloat(document.getElementById('cashOutAmount').value);
+            const purpose = document.getElementById('cashOutPurpose').value;
+            const receiver = document.getElementById('cashOutReceiver').value;
+            const loanId = document.getElementById('cashOutLoanSelect').value;
+            const date = document.getElementById('cashOutDate').value;
+            const note = document.getElementById('cashOutNote').value;
+            
+            if (!amount || !purpose || !date) {
+                alert('请填写必填项');
+                return;
+            }
+            
+            const balance = getCashBalance();
+            if (amount > balance) {
+                alert('支出金额超过现金余额');
+                return;
+            }
+            
+            // 如果关联了贷款，检查贷款可用额度
+            if (loanId) {
+                const received = getLoanReceived(loanId);
+                const used = getLoanUsed(loanId);
+                const available = received - used;
+                
+                if (amount > available) {
+                    alert(`该贷款可用额度不足！已到账: ${formatMoney(received)}, 已使用: ${formatMoney(used)}, 可用: ${formatMoney(available)}`);
+                    return;
+                }
+            }
+            
+            cashFlows.push({
+                id: generateId(),
+                type: 'out',
+                category: 'expense',
+                loanId,
+                amount,
+                purpose,
+                receiver,
+                date,
+                note,
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('cashFlows', JSON.stringify(cashFlows));
+            closeModal('cashOutModal');
+            updateCashBalance();
+            updateStats();
+            renderCashFlow();
+            
+            // 清空表单
+            document.getElementById('cashOutAmount').value = '';
+            document.getElementById('cashOutPurpose').value = '';
+            document.getElementById('cashOutReceiver').value = '';
+            
+            alert(`支出已记录！现金账户减少 ${formatMoney(amount)}`);
+        }
+
+        // 渲染贷款列表
+        function renderLoans(search = '') {
+            const container = document.getElementById('loansList');
+            let filtered = loans;
+            
+            if (search) {
+                filtered = loans.filter(l => l.name.includes(search));
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">💳</div>
+                        <div>暂无贷款记录</div>
+                        <div style="font-size: 12px; margin-top: 8px;">点击上方按钮添加</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(loan => {
+                const received = getLoanReceived(loan.id);
+                const used = getLoanUsed(loan.id);
+                const available = received - used;
+                const receiveProgress = loan.amount > 0 ? (received / loan.amount * 100) : 0;
+                const useProgress = received > 0 ? (used / received * 100) : 0;
+                
+                const isOverdue = loan.repayDate && new Date(loan.repayDate) < new Date() && used < received;
+                const isWarning = loan.repayDate && new Date(loan.repayDate) - new Date() < 7 * 24 * 60 * 60 * 1000 && used < received;
+                
+                let statusClass = '';
+                let statusTag = '';
+                if (used >= received && received > 0) {
+                    statusTag = '<span class="tag tag-primary">已用完</span>';
+                } else if (isOverdue) {
+                    statusClass = 'overdue';
+                    statusTag = '<span class="tag tag-danger">已逾期</span>';
+                } else if (isWarning) {
+                    statusClass = 'warning';
+                    statusTag = '<span class="tag tag-warning">即将到期</span>';
+                }
+                
+                return `
+                    <div class="loan-card ${statusClass}">
+                        <div class="loan-header">
+                            <div>
+                                <div class="loan-name">${loan.name}</div>
+                                <div class="loan-meta">
+                                    <span>📅 ${formatDate(loan.date)}</span>
+                                    <span>💰 ${formatMoney(loan.amount)}</span>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="loan-amount">${formatMoney(available)}</div>
+                                <div style="font-size: 11px; color: var(--text-light);">剩余可用</div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; font-size: 12px; margin-bottom: 12px;">
+                            <div style="text-align: center; padding: 8px; background: #f0fdf4; border-radius: 8px;">
+                                <div style="color: var(--text-light);">总额度</div>
+                                <div style="font-weight: 600;">${formatMoney(loan.amount)}</div>
+                            </div>
+                            <div style="text-align: center; padding: 8px; background: #eff6ff; border-radius: 8px;">
+                                <div style="color: var(--text-light);">已到账</div>
+                                <div style="font-weight: 600;">${formatMoney(received)}</div>
+                            </div>
+                            <div style="text-align: center; padding: 8px; background: #fef2f2; border-radius: 8px;">
+                                <div style="color: var(--text-light);">已使用</div>
+                                <div style="font-weight: 600;">${formatMoney(used)}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-light); margin-bottom: 4px;">
+                                <span>到账进度: ${receiveProgress.toFixed(0)}%</span>
+                                <span>使用进度: ${useProgress.toFixed(0)}%</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <div class="loan-progress" style="flex: 1;">
+                                    <div class="loan-progress-bar" style="width: ${Math.min(receiveProgress, 100)}%"></div>
+                                </div>
+                                <div class="loan-progress" style="flex: 1;">
+                                    <div class="loan-progress-bar ${useProgress > 100 ? 'danger' : ''}" style="width: ${Math.min(useProgress, 100)}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            ${statusTag}
+                            <div class="loan-actions">
+                                <button class="btn btn-sm btn-primary" onclick="viewDetail('${loan.id}')">📋 详情</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteLoan('${loan.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 搜索贷款
+        function searchLoans() {
+            const search = document.getElementById('searchInput').value;
+            renderLoans(search);
+        }
+
+        // 渲染现金流水
+        function renderCashFlow() {
+            const container = document.getElementById('cashflowList');
+            
+            if (cashFlows.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">💸</div>
+                        <div>暂无现金流水记录</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const sorted = [...cashFlows].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            container.innerHTML = sorted.map(flow => {
+                const isIncome = flow.type === 'in';
+                const loan = flow.loanId ? loans.find(l => l.id === flow.loanId) : null;
+                
+                return `
+                    <div class="fund-item ${isIncome ? 'flow-type-in' : 'flow-type-out'}">
+                        <div class="fund-info">
+                            <h4>${isIncome ? '⬇️ ' + flow.source : '⬆️ ' + flow.purpose}</h4>
+                            <p>
+                                📅 ${formatDate(flow.date)}
+                                ${loan ? '· 💳 ' + loan.name : ''}
+                                ${flow.receiver ? '· 👤 ' + flow.receiver : ''}
+                            </p>
+                            ${flow.note ? `<p>📝 ${flow.note}</p>` : ''}
+                        </div>
+                        <div class="fund-amount ${isIncome ? 'income' : ''}">
+                            ${isIncome ? '+' : '-'}${formatMoney(flow.amount)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 查看详情
+        function viewDetail(loanId) {
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+            
+            const received = getLoanReceived(loanId);
+            const used = getLoanUsed(loanId);
+            const available = received - used;
+            
+            // 获取相关流水
+            const flows = cashFlows.filter(f => f.loanId === loanId).sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <h3 style="font-size: 18px; margin-bottom: 15px;">${loan.name}</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
+                        <div>💰 贷款总额: <strong>${formatMoney(loan.amount)}</strong></div>
+                        <div>📊 年利率: ${loan.rate || 0}%</div>
+                        <div>📅 贷款日期: ${formatDate(loan.date)}</div>
+                        <div>⏰ 预计回款: ${loan.repayDate ? formatDate(loan.repayDate) : '未设置'}</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #f0fdf4, #eff6ff); padding: 15px; border-radius: 12px; margin-top: 15px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center;">
+                            <div>
+                                <div style="font-size: 12px; color: var(--text-light);">已到账</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--info);">${formatMoney(received)}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--text-light);">已使用</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--danger);">${formatMoney(used)}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--text-light);">剩余可用</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--primary);">${formatMoney(available)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (flows.length > 0) {
+                html += '<h4 style="margin-bottom: 15px;">📋 资金流水</h4><div class="timeline">';
+                html += flows.map(flow => {
+                    const isIncome = flow.type === 'in';
+                    return `
+                        <div class="timeline-item">
+                            <div class="timeline-dot" style="background: ${isIncome ? 'var(--primary)' : 'var(--danger)'}"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">
+                                    ${isIncome ? '💰 到账' : '💸 支出'}: ${isIncome ? flow.source : flow.purpose}
+                                    <span style="float: right; color: ${isIncome ? 'var(--primary)' : 'var(--danger)'}; font-weight: 700;">
+                                        ${isIncome ? '+' : '-'}${formatMoney(flow.amount)}
+                                    </span>
+                                </div>
+                                <div class="timeline-desc">
+                                    📅 ${formatDate(flow.date)}
+                                    ${flow.receiver ? '· 👤 ' + flow.receiver : ''}
+                                    ${flow.note ? '· 📝 ' + flow.note : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                html += '</div>';
+            }
+            
+            document.getElementById('detailContent').innerHTML = html;
+            openModal('detailModal');
+        }
+
+        // 删除贷款
+        function deleteLoan(loanId) {
+            if (!confirm('确定删除此贷款？相关的资金流水也会被删除')) return;
+            
+            loans = loans.filter(l => l.id !== loanId);
+            cashFlows = cashFlows.filter(f => f.loanId !== loanId);
+            
+            localStorage.setItem('loans', JSON.stringify(loans));
+            localStorage.setItem('cashFlows', JSON.stringify(cashFlows));
+            
+            renderLoans();
+            updateStats();
+            updateCashBalance();
+            updateLoanSelects();
+        }
+
+        // 导出数据
+        function exportData() {
+            const data = {
+                loans,
+                cashFlows,
+                exportDate: new Date().toISOString(),
+                version: '2.0'
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `贷款资金数据_${new Date().toLocaleDateString('zh-CN')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            alert('数据已导出');
+        }
+
+        // 导入数据 - 文件选择
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                importData(file);
+            }
+        }
+
+        // 导入数据 - 拖拽
+        function handleDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+            const file = event.dataTransfer.files[0];
+            if (file && file.name.endsWith('.json')) {
+                importData(file);
+            } else {
+                alert('请选择 JSON 文件');
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('dragover');
+        }
+
+        // 导入数据
+        function importData(file) {
+            if (!confirm('⚠️ 导入数据将覆盖现有数据，确定继续吗？')) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.loans && Array.isArray(data.loans)) {
+                        loans = data.loans;
+                        localStorage.setItem('loans', JSON.stringify(loans));
+                    }
+                    
+                    if (data.cashFlows && Array.isArray(data.cashFlows)) {
+                        cashFlows = data.cashFlows;
+                        localStorage.setItem('cashFlows', JSON.stringify(cashFlows));
+                    }
+                    
+                    renderLoans();
+                    updateStats();
+                    updateCashBalance();
+                    renderCashFlow();
+                    updateLoanSelects();
+                    
+                    alert('✅ 数据导入成功！');
+                } catch (err) {
+                    alert('❌ 文件格式错误：' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 清空所有数据
+        function clearAllData() {
+            if (!confirm('⚠️ 警告：确定要清空所有数据吗？此操作不可恢复！')) return;
+            if (!confirm('再次确认：真的要删除所有数据吗？')) return;
+            
+            loans = [];
+            cashFlows = [];
+            localStorage.removeItem('loans');
+            localStorage.removeItem('cashFlows');
+            
+            renderLoans();
+            updateStats();
+            updateCashBalance();
+            renderCashFlow();
+            updateLoanSelects();
+            
+            alert('所有数据已清空');
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('show');
+            });
+        });
+
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "贷款资金管理系统",
+  "short_name": "资金管理",
+  "description": "贷款专项资金管理，记录资金去向和回款",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10b981",
+  "theme_color": "#10b981",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%2310b981' width='192' height='192' rx='40'/><text x='96' y='130' font-size='100' text-anchor='middle' fill='white'>📊</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
